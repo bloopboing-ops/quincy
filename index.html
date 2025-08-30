@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday Quincy!</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: "Didot", serif; /* Vogue-like font */
+      background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 3em;
+      color: #ff1493;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    button {
+      padding: 14px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      border-radius: 30px;
+      background-color: #ff69b4;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.25);
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #surprise {
+      display: none;
+      font-size: 28px;
+      margin-top: 30px;
+      opacity: 0;
+      transition: opacity 2s ease-in;
+      color: #d63384;
+    }
+
+    #surprise.show {
+      display: block;
+      opacity: 1;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Happy Birthday, Quincy! 🎉</h1>
+  <button onclick="showSurprise()" id="surpriseBtn">Click for a Surprise ✨</button>
+
+  <div id="surprise">
+    <p>💖 Quincy, may your day be as fabulous as you are! 🎂✨</p>
+    <audio id="music" src="music.mp3"></audio>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    function showSurprise() {
+      // Hide button
+      document.getElementById("surpriseBtn").style.display = "none";
+
+      // Show message
+      let surprise = document.getElementById("surprise");
+      surprise.style.display = "block";
+      setTimeout(() => {
+        surprise.classList.add("show");
+      }, 100);
+
+      // Play music
+      document.getElementById("music").play();
+
+      // Start confetti
+      startConfetti();
+    }
+
+    // --- Confetti effect ---
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let confetti = [];
+    for (let i = 0; i < 150; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 150,
+        color: "hsl(" + Math.random() * 360 + ", 100%, 70%)",
+        tilt: Math.floor(Math.random() * 10) - 10,
+        tiltAngleIncrement: Math.random() * 0.07 + 0.05,
+        tiltAngle: 0
+      });
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < confetti.length; i++) {
+        let c = confetti[i];
+        ctx.beginPath();
+        ctx.lineWidth = c.r / 2;
+        ctx.strokeStyle = c.color;
+        ctx.moveTo(c.x + c.tilt + c.r / 4, c.y);
+        ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 4);
+        ctx.stroke();
+      }
+      updateConfetti();
+    }
+
+    function updateConfetti() {
+      for (let i = 0; i < confetti.length; i++) {
+        let c = confetti[i];
+        c.tiltAngle += c.tiltAngleIncrement;
+        c.y += (Math.cos(c.d) + 3 + c.r / 2) / 2;
+        c.x += Math.sin(0.5);
+        c.tilt = Math.sin(c.tiltAngle - i / 3) * 15;
+
+        if (c.y > canvas.height) {
+          confetti[i] = {
+            x: Math.random() * canvas.width,
+            y: -10,
+            r: c.r,
+            d: c.d,
+            color: c.color,
+            tilt: c.tilt,
+            tiltAngleIncrement: c.tiltAngleIncrement,
+            tiltAngle: c.tiltAngle
+          };
+        }
+      }
+    }
+
+    function startConfetti() {
+      setInterval(drawConfetti, 20);
+    }
+
+    window.addEventListener("resize", function() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
